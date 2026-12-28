@@ -1,9 +1,9 @@
-# Casa V16
+# Casa V17
 
-Casa em 3D e caderno da obra, com 30 folhas.
+Casa em 3D e caderno da obra, com 32 folhas.
 
 - Página: https://isousax.github.io/my-home/
 - Caderno em PDF: [caderno-pedreiro.pdf](caderno-pedreiro.pdf)
-- Plantas em DXF: [plantas-v16.dxf](plantas-v16.dxf)
+- Plantas em DXF: [plantas-v17.dxf](plantas-v17.dxf)
 
 Estudo preliminar. O pedreiro responsável precisa revisar o dimensionamento da estrutura antes de concretar.
