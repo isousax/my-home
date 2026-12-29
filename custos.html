@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Custos da obra</title>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#1b1a18);--ink:light-dark(#22201d,#f1ede6);--soft:light-dark(#efe7db,#2a2723);--wood:light-dark(#8a4f27,#d99a68);--line:light-dark(#d5c9b8,#4a443c);--mut:light-dark(#5f574d,#b9afa2)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
+main{max-width:1000px;margin:0 auto;padding:28px 18px 60px}h1{font-size:28px;line-height:1.2;margin:0 0 4px}h2{font-size:19px;margin:36px 0 8px}p{margin:0 0 10px}.mut{color:var(--mut);font-size:15px}
+.top{display:flex;flex-wrap:wrap;gap:1px;background:var(--line);border:1px solid var(--line);border-radius:8px;overflow:hidden;margin:20px 0 0}.top div{flex:1 1 150px;background:var(--bg);padding:14px 16px}.top span{display:block;color:var(--mut);font-size:14px}.top b{font-size:20px;font-variant-numeric:tabular-nums}
+.w{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:start;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}th{background:var(--soft);font-weight:600}.n{text-align:end;white-space:nowrap;font-variant-numeric:tabular-nums}#tl td:nth-child(2){min-width:150px}tr.e td{background:var(--soft);font-weight:600}tr.z td{color:var(--mut)}
+select,button{font:inherit;font-size:15px;min-height:44px;padding:8px 14px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);cursor:pointer}button:hover,select:hover{border-color:var(--wood)}:focus-visible{outline:3px solid var(--wood);outline-offset:2px}.r{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 12px}.r select{flex:1 1 160px;min-width:0}
+.vz{background:var(--soft);border-radius:8px;padding:16px 18px;margin-top:20px}.vz p:last-child{margin:0}
+</style></head><body><main>
+<h1>Custos da obra</h1><p class="mut" id="at"></p>
+<div class="top" id="top"></div><div id="vz" class="vz" hidden><p><b>Nenhum custo lançado ainda.</b></p><p>Conte na conversa o que comprou, o valor, o dia e a fase. Exemplo: “comprei 50 sacos de cimento por 1.900 reais hoje, no Pix, para as sapatas”.</p></div>
+<h2>Por fase</h2><div class="w"><table id="tf"></table></div>
+<h2>Por tipo de gasto</h2><div class="w"><table id="tc"></table></div>
+<h2>Por mês</h2><div class="w"><table id="tm"></table></div>
+<h2>Lançamentos</h2><div class="r"><select id="ff" aria-label="Fase"></select><select id="fc" aria-label="Tipo de gasto"></select><select id="fp" aria-label="Situação"><option value="">Pago e a pagar</option><option value="1">Só pago</option><option value="0">Só a pagar</option></select><button id="cs">Baixar planilha</button></div><div class="w"><table id="tl"></table></div>
+<p id="ms" class="mut" role="status"></p></main>
+<script id="dados" type="application/json"></script>
+<script>
+(async()=>{const FASES=["Limpar e marcar", "Sapatas e baldrames", "Aterro e contrapiso", "Paredes e pilares do térreo", "Vigas do andar", "Laje e escada", "Telhado em cima da laje", "Água, esgoto e energia", "Reboco e pisos", "Portas, janelas e pintura", "Frente e muro", "Paredes de cima e caixa-d'água", "Telhado", "Canos e energia de cima", "Acabar em cima e terraço", "Área de lazer"],$=i=>document.getElementById(i),R=v=>v.toLocaleString('pt-BR',{style:'currency',currency:'BRL'}),dt=s=>s?s.split('-').reverse().join('/'):'',soma=l=>l.reduce((a,x)=>a+x.valor,0);
+let D;try{const t=$('dados').textContent.trim();D=t?JSON.parse(t):await(await fetch('custos.json',{cache:'no-store'})).json()}catch{$('ms').textContent='Não consegui ler os lançamentos. Recarregue a página.';return}
+const L=[...D.lancamentos].sort((a,b)=>b.data.localeCompare(a.data)),O=D.orcado||{},et=f=>f==0?0:f<=11?1:2;
+$('at').textContent='Atualizado em '+dt(D.atualizado)+'. '+(L.length==1?'1 lançamento.':L.length+' lançamentos.');$('vz').hidden=L.length>0;
+const cel=(tr,v,c)=>{const e=document.createElement('td');e.textContent=v;if(c)e.className=c;tr.append(e)},tab=(id,h,rows)=>{const t=$(id);t.textContent='';const H=t.createTHead().insertRow();h.forEach(([n,c])=>{const e=document.createElement('th');e.textContent=n;if(c)e.className=c;H.append(e)});const b=t.createTBody();rows.forEach(({k,v})=>{const r=b.insertRow();if(k)r.className=k;v.forEach((x,i)=>cel(r,x,h[i][1]))})};
+const pg=L.filter(x=>x.pago),e1=L.filter(x=>et(x.fase)==1),e2=L.filter(x=>et(x.fase)==2);
+[['Total',soma(L)],['Já pago',soma(pg)],['A pagar',soma(L)-soma(pg)],['1ª etapa e frente',soma(e1)],['2ª etapa e lazer',soma(e2)]].forEach(([n,v])=>{const d=document.createElement('div'),s=document.createElement('span'),b=document.createElement('b');s.textContent=n;b.textContent=R(v);d.append(s,b);$('top').append(d)});
+const temO=Object.keys(O).length>0,linha=(n,l,o,k)=>({k:k||(l.length?'':'z'),v:[n,R(soma(l)),R(soma(l.filter(x=>x.pago))),...(temO?[o?R(o):'']:[])]});
+const so=a=>a.reduce((s,f)=>s+(O[f]||0),0),r=(a,b)=>Array.from({length:b-a+1},(_,i)=>a+i),lf=f=>linha(f+'. '+FASES[f-1],L.filter(x=>x.fase==f),O[f]);
+tab('tf',[['Fase'],['Gasto','n'],['Já pago','n'],...(temO?[['Previsto','n']]:[])],[linha('1ª etapa e frente, fases 1 a 11',e1,so(r(1,11)),'e'),...r(1,11).map(lf),linha('2ª etapa e lazer, fases 12 a 16',e2,so(r(12,16)),'e'),...r(12,16).map(lf),linha('Sem fase: projeto, taxas e ferramentas',L.filter(x=>!x.fase),O[0],'e')]);
+const gr=(f,ord)=>{const m=new Map;for(const x of L){const k=f(x);m.set(k,(m.get(k)||[]).concat(x))}return[...m].sort(ord).map(([k,l])=>({v:[k,R(soma(l)),(100*soma(l)/soma(L)).toFixed(0)+'%']}))},vz=[{k:'z',v:['Ainda vazio','','']}];
+const c=gr(x=>x.tipo,(a,b)=>soma(b[1])-soma(a[1]));tab('tc',[['Tipo'],['Gasto','n'],['Do total','n']],c.length?c:vz);
+const mm=gr(x=>x.data.slice(0,7),(a,b)=>b[0].localeCompare(a[0]));mm.forEach(x=>x.v[0]=x.v[0].split('-').reverse().join('/'));tab('tm',[['Mês'],['Gasto','n'],['Do total','n']],mm.length?mm:vz);
+const op=(s,a)=>a.forEach(([v,t])=>s.append(new Option(t,v)));op($('ff'),[['','Todas as fases'],...[...new Set(L.map(x=>x.fase))].sort((a,b)=>a-b).map(f=>[f,f?f+'. '+FASES[f-1]:'Sem fase'])]);op($('fc'),[['','Todos os tipos'],...[...new Set(L.map(x=>x.tipo))].sort().map(t=>[t,t])]);
+const F=()=>L.filter(x=>($('ff').value===''||x.fase==$('ff').value)&&(!$('fc').value||x.tipo==$('fc').value)&&($('fp').value===''||+!!x.pago==$('fp').value));
+const lista=()=>{const l=F();tab('tl',[['Dia'],['O que é'],['Quantidade'],['Fase'],['Tipo'],['Situação'],['Valor','n']],l.length?[...l.map(x=>({v:[dt(x.data),x.descricao+(x.loja?' ('+x.loja+')':''),x.quantidade||'',x.fase||'',x.tipo,x.pago?'pago'+(x.forma?', '+x.forma:''):'a pagar',R(x.valor)]})),{k:'e',v:['Soma','','','','','',R(soma(l))]}]:[{k:'z',v:['Nada aqui','','','','','','']}])};['ff','fc','fp'].forEach(i=>$(i).onchange=lista);lista();
+$('cs').onclick=async()=>{const q=v=>{v=String(v??'');if(/^[=+@-]/.test(v))v="'"+v;return'"'+v.replace(/"/g,'""')+'"'},t='\ufeff'+[['Dia','O que é','Loja','Quantidade','Fase','Tipo','Pago','Forma','Valor'],...F().map(x=>[dt(x.data),x.descricao,x.loja,x.quantidade,x.fase||'',x.tipo,x.pago?'sim':'não',x.forma,x.valor.toFixed(2).replace('.',',')])].map(l=>l.map(q).join(';')).join('\r\n'),b=new Blob([t],{type:'text/csv'}),n='custos-da-obra.csv';try{if(window.claude){const d=await claude.use('downloads');await d.save({filename:n,data:b})}else{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=n;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}$('ms').textContent='Planilha pronta: '+n}catch{$('ms').textContent='Não consegui baixar aqui. Peça a planilha na conversa.'}};
+})()
+</script></body></html>
