@@ -1,6 +1,6 @@
 # Casa V25
 
-Casa em 3D e caderno da obra, com 46 folhas.
+Casa em 3D e caderno da obra, com 48 folhas.
 
 - Página: https://isousax.github.io/my-home/
 - Caderno em PDF: [caderno-pedreiro.pdf](caderno-pedreiro.pdf)
